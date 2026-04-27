@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deponent Verb Form Quiz</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #f4f4f4;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+  }
+  .box {
+    background: white;
+    padding: 28px;
+    border-radius: 10px;
+    width: 700px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+  h1 { text-align: center; margin-top: 0; }
+  .question { font-size: 1.2rem; margin-bottom: 12px; }
+  .verbbox {
+    background: #eef6ff;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    border-left: 4px solid #1976d2;
+  }
+  .verbbox strong { color: #0d47a1; }
+  input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+    box-sizing: border-box;
+  }
+  button {
+    margin-top: 14px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .primary { background: #1976d2; color: white; }
+  .secondary { background: #e0e0e0; }
+  .feedback { margin-top: 12px; font-size: 1rem; }
+  .correct { color: #1b5e20; }
+  .incorrect { color: #b71c1c; }
+  .answer { margin-top: 6px; font-size: 0.95rem; }
+  .stats { margin-top: 20px; text-align: right; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>Deponent Verb Form Quiz</h1>
+
+  <div class="question" id="questionText">Loading...</div>
+
+  <div class="verbbox">
+    <div><strong>Verb:</strong> <span id="latinVerb">—</span></div>
+    <div><strong>Principal Parts:</strong> <span id="principalParts">—</span></div>
+  </div>
+
+  <input id="answerInput" placeholder="Type the correct verb form (e.g., loquebar)…">
+
+  <button class="primary" id="checkBtn">Check Answer</button>
+  <button class="secondary" id="showBtn">Show Answer</button>
+  <button class="secondary" id="nextBtn">Next</button>
+
+  <div class="feedback" id="feedback"></div>
+  <div class="answer" id="correctAnswer"></div>
+
+  <div class="stats" id="stats">Score: 0 / 0</div>
+</div>
+
+<script>
+// EXACTLY matching your answer key
+const questions = [
+  // PRESENT
+  { eng: "I speak.",                       form: "loquor",              verb: "loquor (-or)",      pp: "loquor, loqui, locutus sum" },
+  { eng: "You follow the girl.",           form: "sequeris",            verb: "sequor (-or)",      pp: "sequor, sequi, secutus sum" },
+  { eng: "He encourages the soldiers.",    form: "hortatur",            verb: "hortor (-or)",      pp: "hortor, hortari, hortatus sum" },
+  { eng: "We set out.",                    form: "proficiscimur",       verb: "proficiscor (-or)", pp: "proficiscor, proficisci, profectus sum" },
+  { eng: "They use swords.",               form: "utuntur",             verb: "utor (-or)",        pp: "utor, uti, usus sum" },
+
+  // IMPERFECT
+  { eng: "I was speaking.",                form: "loquebar",            verb: "loquor (-or)",      pp: "loquor, loqui, locutus sum" },
+  { eng: "They were following the king.",  form: "sequebantur",         verb: "sequor (-or)",      pp: "sequor, sequi, secutus sum" },
+  { eng: "We were encouraging the boys.",  form: "hortabamur",          verb: "hortor (-or)",      pp: "hortor, hortari, hortatus sum" },
+  { eng: "She was setting out.",           form: "proficiscebatur",     verb: "proficiscor (-or)", pp: "proficiscor, proficisci, profectus sum" },
+
+  // FUTURE
+  { eng: "I will speak.",                  form: "loquar",              verb: "loquor (-or)",      pp: "loquor, loqui, locutus sum" },
+  { eng: "You (plural) will follow me.",   form: "sequetimini",         verb: "sequor (-or)",      pp: "sequor, sequi, secutus sum" },
+  { eng: "They will encourage the citizens.", form: "hortabuntur",      verb: "hortor (-or)",      pp: "hortor, hortari, hortatus sum" },
+  { eng: "We will set out tomorrow.",      form: "proficiscemur",       verb: "proficiscor (-or)", pp: "proficiscor, proficisci, profectus sum" },
+
+  // PERFECT
+  { eng: "I spoke.",                       form: "locutus sum",         verb: "loquor (-or)",      pp: "loquor, loqui, locutus sum" },
+  { eng: "She followed the path.",         form: "secuta est",          verb: "sequor (-or)",      pp: "sequor, sequi, secutus sum" },
+  { eng: "They encouraged the army.",      form: "hortati sunt",        verb: "hortor (-or)",      pp: "hortor, hortari, hortatus sum" },
+  { eng: "We set out from the city.",      form: "profecti sumus",      verb: "proficiscor (-or)", pp: "proficiscor, proficisci, profectus sum" },
+
+  // PLUPERFECT
+  { eng: "I had spoken.",                  form: "locutus eram",        verb: "loquor (-or)",      pp: "loquor, loqui, locutus sum" },
+  { eng: "They had followed the leader.",  form: "secuti erant",        verb: "sequor (-or)",      pp: "sequor, sequi, secutus sum" },
+  { eng: "He had encouraged his friends.", form: "hortatus erat",       verb: "hortor (-or)",      pp: "hortor, hortari, hortatus sum" },
+
+  // FUTURE PERFECT
+  { eng: "I will have spoken.",            form: "locutus ero",         verb: "loquor (-or)",      pp: "loquor, loqui, locutus sum" },
+  { eng: "They will have followed the general.", form: "secuti erunt", verb: "sequor (-or)",      pp: "sequor, sequi, secutus sum" }
+];
+
+let index = -1;
+let score = 0;
+let total = 0;
+
+const qText      = document.getElementById("questionText");
+const verbEl     = document.getElementById("latinVerb");
+const ppEl       = document.getElementById("principalParts");
+const input      = document.getElementById("answerInput");
+const feedback   = document.getElementById("feedback");
+const correctAns = document.getElementById("correctAnswer");
+const stats      = document.getElementById("stats");
+
+function nextQuestion() {
+  index = Math.floor(Math.random() * questions.length);
+  const q = questions[index];
+
+  qText.textContent  = q.eng;
+  verbEl.textContent = q.verb;
+  ppEl.textContent   = q.pp;
+
+  input.value = "";
+  feedback.textContent = "";
+  correctAns.textContent = "";
+  input.focus();
+}
+
+function normalize(str) {
+  return str.toLowerCase().trim().replace(/\s+/g, " ");
+}
+
+document.getElementById("checkBtn").onclick = () => {
+  const user = normalize(input.value);
+  const correct = normalize(questions[index].form);
+
+  if (!user) {
+    feedback.textContent = "Type something first.";
+    feedback.className = "feedback incorrect";
+    return;
+  }
+
+  total++;
+
+  if (user === correct) {
+    score++;
+    feedback.textContent = "Correct!";
+    feedback.className = "feedback correct";
+  } else {
+    feedback.textContent = "Not quite.";
+    feedback.className = "feedback incorrect";
+  }
+
+  correctAns.textContent = "Correct form: " + questions[index].form;
+  stats.textContent = `Score: ${score} / ${total}`;
+};
+
+document.getElementById("showBtn").onclick = () => {
+  correctAns.textContent = "Correct form: " + questions[index].form;
+};
+
+document.getElementById("nextBtn").onclick = nextQuestion;
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    document.getElementById("checkBtn").click();
+  }
+});
+
+nextQuestion();
+</script>
+
+</body>
+</html>
+
+
+
